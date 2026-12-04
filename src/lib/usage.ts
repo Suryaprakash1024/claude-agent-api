@@ -1,4 +1,5 @@
 import type { SDKResultMessage } from "@anthropic-ai/claude-agent-sdk"
+import consola from "consola"
 
 interface ModelTotals {
   requests: number
@@ -31,9 +32,14 @@ export function recordError() {
   errors++
 }
 
-/** Add one query()'s totals. `modelUsage` covers every model call the query made. */
+/** Add one query()'s totals and log them. `modelUsage` covers every model call the query made. */
 export function recordResult(result: SDKResultMessage) {
   for (const [model, u] of Object.entries(result.modelUsage ?? {})) {
+    consola.info(
+      `Usage: model=${model} input=${u.inputTokens} output=${u.outputTokens}` +
+        ` cache_read=${u.cacheReadInputTokens} cache_write=${u.cacheCreationInputTokens}` +
+        ` cost=$${u.costUSD.toFixed(4)}`,
+    )
     const t = totalsFor(model)
     t.requests++
     t.inputTokens += u.inputTokens
